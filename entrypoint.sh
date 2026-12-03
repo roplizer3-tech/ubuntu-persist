@@ -50,11 +50,11 @@ if [ -d "${PERSIST_ROOT}/etc" ]; then
   tar -C "${PERSIST_ROOT}/etc" --exclude=resolv.conf --exclude=hostname --exclude=hosts -cf - . | tar -C /etc -xf -
 fi
 
-# Periodic background save every 60s
+# Periodic background save every 3 hours (10800s)
 if [ -n "${DATABASE_URL:-}" ]; then
   (
     while true; do
-      sleep 60
+      sleep 10800
       /pg_persist.py save || true
     done
   ) &
