@@ -19,6 +19,15 @@ def ensure_table(cur):
         );
     """)
 
+def sync_etc_to_persist():
+    etc_persist = os.path.join(PERSIST_DIR, "etc")
+    os.makedirs(etc_persist, exist_ok=True)
+    subprocess.run(
+        "tar -C /etc --exclude=resolv.conf --exclude=hostname --exclude=hosts -cf - . | tar -C /persist/etc -xf -",
+        shell=True,
+        check=False,
+    )
+
 def restore():
     if not DATABASE_URL:
         return
@@ -52,6 +61,7 @@ def restore():
 def save():
     if not DATABASE_URL or not os.path.isdir(PERSIST_DIR):
         return
+    sync_etc_to_persist()
     print("[pg_persist] Saving /persist to PostgreSQL...", flush=True)
     proc = subprocess.Popen(
         ["tar", "-I", "zstd", "-cf", "-", "-C", PERSIST_DIR, "."],

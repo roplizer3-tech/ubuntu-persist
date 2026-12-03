@@ -45,6 +45,11 @@ for dir in "${PERSIST_DIRS[@]}"; do
   fi
 done
 
+# 3. Restore /etc from /persist/etc (excluding Docker-managed network/host files)
+if [ -d "${PERSIST_ROOT}/etc" ]; then
+  tar -C "${PERSIST_ROOT}/etc" --exclude=resolv.conf --exclude=hostname --exclude=hosts -cf - . | tar -C /etc -xf -
+fi
+
 # Periodic background save every 60s
 if [ -n "${DATABASE_URL:-}" ]; then
   (
