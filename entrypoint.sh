@@ -3,18 +3,27 @@ set -e
 
 PERSIST_ROOT="/persist"
 
-# Directories to persist across container restarts/redeploys
-PERSIST_DIRS=(
-  "/root"
-  "/home"
-  "/opt"
-  "/usr/local"
-  "/etc"
-  "/var/lib/apt"
-  "/var/lib/dpkg"
-)
-
+# 1. Persist /usr first so apt/dpkg binaries and libraries survive restarts
 if [ -d "$PERSIST_ROOT" ] && [ -w "$PERSIST_ROOT" ]; then
+  if [ ! -e "${PERSIST_ROOT}/usr" ]; then
+    cp -a /usr "${PERSIST_ROOT}/usr"
+  fi
+  if [ ! -L "/usr" ]; then
+    mv /usr /usr.bak
+    /persist/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 --library-path /persist/usr/lib/x86_64-linux-gnu /persist/usr/bin/ln -sfn "${PERSIST_ROOT}/usr" /usr
+    rm -rf /usr.bak
+  fi
+
+  # 2. Persist remaining system/user directories
+  PERSIST_DIRS=(
+    "/root"
+    "/home"
+    "/opt"
+    "/etc"
+    "/var/lib/apt"
+    "/var/lib/dpkg"
+  )
+
   for dir in "${PERSIST_DIRS[@]}"; do
     target="${PERSIST_ROOT}${dir}"
     if [ ! -e "$target" ]; then
