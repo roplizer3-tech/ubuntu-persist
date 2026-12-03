@@ -14,12 +14,11 @@ if [ -d "$PERSIST_ROOT" ] && [ -w "$PERSIST_ROOT" ]; then
     rm -rf /usr.bak
   fi
 
-  # 2. Persist remaining system/user directories
+  # 2. Persist remaining system/user directories (excluding /etc which has Docker-mounted resolv.conf/hosts/hostname)
   PERSIST_DIRS=(
     "/root"
     "/home"
     "/opt"
-    "/etc"
     "/var/lib/apt"
     "/var/lib/dpkg"
   )
